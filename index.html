@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopExport Pro — Catalog Backup, Migration & Visual Excel Exporter</title>
+  <meta name="description" content="Browser extension for e-commerce merchants & teams to back up, migrate, and export public store product catalogs into visual Excel (.xlsx) spreadsheets with embedded photos." />
+  <style>
+    :root {
+      --emerald: #059669;
+      --emerald-dark: #064e3b;
+      --emerald-light: #ecfdf5;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--slate-900);
+      background: #ffffff;
+      line-height: 1.6;
+    }
+    a { color: var(--emerald); text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--slate-900);
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #065f46, #10b981);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--slate-700); }
+    .nav-links a:hover { color: var(--emerald); }
+    .lang-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--slate-900);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #e2e8f0; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+      background: radial-gradient(circle at 50% 0%, #ecfdf5 0%, #ffffff 70%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-links a.hide-sm { display: none; }
+    }
+    .pill {
+      display: inline-block;
+      background: var(--emerald-light);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: 38px;
+      line-height: 1.2;
+      margin: 0 0 16px 0;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 16.5px;
+      color: var(--slate-700);
+      margin: 0 0 26px 0;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      background: var(--emerald);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #047857; color: #fff; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--slate-900);
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      display: inline-block;
+    }
+    /* Extension UI Mockup */
+    .mockup {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.10);
+      overflow: hidden;
+    }
+    .mock-head {
+      background: linear-gradient(135deg, #064e3b, #059669);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .mock-badge {
+      background: #fbbf24;
+      color: #78350f;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .mock-body { padding: 14px 16px; background: #f8fafc; font-size: 12.5px; }
+    .mock-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .mock-table th {
+      background: #059669;
+      color: #fff;
+      font-size: 11.5px;
+      padding: 7px 8px;
+      text-align: left;
+    }
+    .mock-table td {
+      padding: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+    .thumb-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    .sec-title { text-align: center; font-size: 28px; margin: 0 0 10px 0; }
+    .sec-sub { text-align: center; color: var(--slate-500); max-width: 640px; margin: 0 auto 40px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    @media (max-width: 860px) { .feat-grid { grid-template-columns: 1fr; } }
+    .feat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      background: #fff;
+    }
+    .feat-icon { font-size: 26px; margin-bottom: 10px; }
+    .feat-card h3 { margin: 0 0 8px 0; font-size: 17px; }
+    .feat-card p { margin: 0; color: var(--slate-700); font-size: 14px; }
+
+    /* Pricing */
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    @media (max-width: 720px) { .price-grid { grid-template-columns: 1fr; } }
+    .price-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .price-card.featured {
+      border: 2px solid var(--emerald);
+      box-shadow: 0 12px 30px rgba(5,150,105,0.10);
+      position: relative;
+    }
+    .price-num { font-size: 36px; font-weight: 800; margin: 10px 0 4px; }
+    .price-note { font-size: 13px; color: var(--slate-500); margin-bottom: 18px; }
+    .price-list { padding-left: 20px; margin: 0 0 24px 0; flex: 1; font-size: 14px; color: var(--slate-700); }
+    .price-list li { margin-bottom: 8px; }
+
+    /* FAQ */
+    .faq-list { max-width: 780px; margin: 0 auto; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .faq-item h4 { margin: 0 0 6px 0; font-size: 16px; }
+    .faq-item p { margin: 0; color: var(--slate-700); font-size: 14px; }
+
+    /* Footer */
+    footer {
+      background: #f8fafc;
+      padding: 36px 0;
+      font-size: 13.5px;
+      color: var(--slate-500);
+    }
+    .foot-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a { color: var(--slate-700); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="logo">
+        <span class="logo-icon">CSV</span>
+        <span>ShopExport Pro</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features" class="hide-sm" data-i18n="navFeatures">Features</a>
+        <a href="#pricing" class="hide-sm" data-i18n="navPricing">Pricing</a>
+        <a href="#faq" class="hide-sm" data-i18n="navFaq">FAQ</a>
+        <a href="privacy.html" class="hide-sm" data-i18n="navPrivacy">Privacy</a>
+        <button class="lang-btn" id="lang-toggle">🌐 中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill" data-i18n="heroPill">Chrome Manifest V3 · Local-First Privacy</span>
+        <h1 data-i18n="heroTitle">Store Catalog Backup, Migration & Visual Excel Exporter</h1>
+        <p data-i18n="heroDesc">
+          Built for e-commerce merchants, agencies, and merchandising teams. Export public Shopify store catalogs & multi-variant SKUs into native Excel (.xlsx) sheets with embedded product photos or migration-ready CSVs in one click.
+        </p>
+        <div class="cta-row">
+          <a href="#pricing" class="btn-primary" data-i18n="ctaBuy">Get Pro Lifetime License — $12.90</a>
+          <a href="#features" class="btn-secondary" data-i18n="ctaLearn">Explore Features</a>
+        </div>
+      </div>
+
+      <div class="mockup">
+        <div class="mock-head">
+          <span>🛍️ ShopExport Pro</span>
+          <span class="mock-badge">PRO ✨</span>
+        </div>
+        <div class="mock-body">
+          <div style="font-weight:700;color:#065f46;margin-bottom:4px;" data-i18n="mockLabel">
+            Export Preview: Visual Excel (.xlsx) with Embedded Photos
+          </div>
+          <table class="mock-table">
+            <thead>
+              <tr>
+                <th data-i18n="thImg">Photo</th>
+                <th data-i18n="thTitle">Product Title</th>
+                <th data-i18n="thVar">Variants</th>
+                <th data-i18n="thPrice">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="thumb-box">👟</div></td>
+                <td><b>Wool Runner Waterproof</b><br><span style="color:#64748b;font-size:11px;">SKU: WR-2026-BLK</span></td>
+                <td>13 sizes</td>
+                <td style="color:#059669;font-weight:700;">$115.00</td>
+              </tr>
+              <tr>
+                <td><div class="thumb-box">🧥</div></td>
+                <td><b>Merino Fleece Pullover</b><br><span style="color:#64748b;font-size:11px;">SKU: MF-108-NVY</span></td>
+                <td>6 sizes</td>
+                <td style="color:#059669;font-weight:700;">$98.00</td>
+              </tr>
+              <tr>
+                <td><div class="thumb-box">🎒</div></td>
+                <td><b>Canvas Commuter Tote</b><br><span style="color:#64748b;font-size:11px;">SKU: CT-019-OLV</span></td>
+                <td>3 colors</td>
+                <td style="color:#059669;font-weight:700;">$64.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:11.5px;color:#64748b;text-align:center;" data-i18n="mockFoot">
+            ✓ Real offline images embedded in Column A · Compatible with Microsoft Excel & WPS
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="featHeading">Three Export Formats for Real Merchant Workflows</h2>
+      <p class="sec-sub" data-i18n="featSub">
+        No server uploads, no complex API setup, and no recurring monthly bloat.
+      </p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-icon">🖼️</div>
+          <h3 data-i18n="f1Title">Visual Excel (.xlsx) with Photos</h3>
+          <p data-i18n="f1Desc">
+            Automatically embeds product thumbnails directly inside Column A cells alongside prices, compare-at discounts, variant counts, SKUs, and links.
+          </p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📦</div>
+          <h3 data-i18n="f2Title">Migration-Ready Standard CSV</h3>
+          <p data-i18n="f2Desc">
+            Formatted to match the official 26-column Shopify product import template, preserving multi-variant options, weights, prices, and image positions for multi-store backups.
+          </p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🗂️</div>
+          <h3 data-i18n="f3Title">Organized HD Media ZIP</h3>
+          <p data-i18n="f3Desc">
+            Batch-archive public product photos neatly sorted into individual product folders in a single local .zip download for authorized supplier onboarding.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="background:#f8fafc;">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="priceHeading">Simple, Transparent Pricing</h2>
+      <p class="sec-sub" data-i18n="priceSub">
+        Try free with up to 25 products per export. Pay once to unlock unlimited exports forever.
+      </p>
+      <div class="price-grid">
+        <div class="price-card">
+          <h3 style="margin:0;" data-i18n="pFreeName">Free Starter</h3>
+          <div class="price-num">$0</div>
+          <div class="price-note" data-i18n="pFreeNote">Free forever · No account required</div>
+          <ul class="price-list">
+            <li data-i18n="pf1">Export up to 25 products per batch</li>
+            <li data-i18n="pf2">Visual Excel (.xlsx) with embedded thumbnails</li>
+            <li data-i18n="pf3">Standard multi-variant CSV format</li>
+            <li data-i18n="pf4">Collection & keyword quick filter</li>
+          </ul>
+          <a href="https://chromewebstore.google.com/" class="btn-secondary" style="text-align:center;" data-i18n="pfBtn">Available in Chrome Extension</a>
+        </div>
+
+        <div class="price-card featured">
+          <h3 style="margin:0;color:var(--emerald);" data-i18n="pProName">Pro Lifetime License</h3>
+          <div class="price-num">$12.90</div>
+          <div class="price-note" data-i18n="pProNote">One-time payment · No monthly subscription</div>
+          <ul class="price-list">
+            <li data-i18n="pp1"><b>Unlimited</b> full-store & collection auto-pagination export</li>
+            <li data-i18n="pp2">Visual Excel (.xlsx) with embedded product photos</li>
+            <li data-i18n="pp3">Full HD product image folder packager (.zip)</li>
+            <li data-i18n="pp4">Instant License Key delivery via email (up to 3 personal devices)</li>
+            <li data-i18n="pp5">14-day hassle-free refund guarantee & lifetime updates</li>
+          </ul>
+          <a href="#contact" id="checkout-btn" class="btn-primary" style="text-align:center;" data-i18n="ppBtn">Purchase Pro License Key — $12.90</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="faqHeading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h4 data-i18n="q1">How is my License Key delivered and activated?</h4>
+          <p data-i18n="a1">Immediately after checkout, your Pro License Key is displayed on-screen and sent to your email. Click the "🔑 Pro" button inside the ShopExport Pro Chrome extension, paste your key, and click Activate.</p>
+        </div>
+        <div class="faq-item">
+          <h4 data-i18n="q2">Does ShopExport Pro collect or upload my store data?</h4>
+          <p data-i18n="a2">No. All catalog parsing, Excel generation, and image packaging run 100% locally inside your browser using Chrome's minimal activeTab permission. We never access private admin credentials or customer PII.</p>
+        </div>
+        <div class="faq-item">
+          <h4 data-i18n="q3">What is your refund policy?</h4>
+          <p data-i18n="a3">We offer a 14-day money-back guarantee. If ShopExport Pro does not meet your workflow needs, email our support team with your order receipt within 14 days for a full refund.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="container foot-inner">
+      <div>
+        <div><b>ShopExport Pro</b> · Independent E-Commerce Productivity Software</div>
+        <div style="margin-top:4px;">Support & Inquiries: <a href="mailto:1344096385@qq.com">1344096385@qq.com</a></div>
+        <div style="font-size:12px;margin-top:4px;" data-i18n="disclaimer">
+          ShopExport Pro is an independent third-party browser tool and is not affiliated with or endorsed by Shopify Inc. For authorized catalog backup, migration & market research only.
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="privacy.html" data-i18n="footPrivacy">Privacy Policy</a>
+        <a href="terms.html" data-i18n="footTerms">Terms of Service</a>
+        <a href="refund.html" data-i18n="footRefund">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const TEXTS = {
+      en: {
+        toggle: "🌐 中文",
+        navFeatures: "Features", navPricing: "Pricing", navFaq: "FAQ", navPrivacy: "Privacy",
+        heroPill: "Chrome Manifest V3 · Local-First Privacy",
+        heroTitle: "Store Catalog Backup, Migration & Visual Excel Exporter",
+        heroDesc: "Built for e-commerce merchants, agencies, and merchandising teams. Export public Shopify store catalogs & multi-variant SKUs into native Excel (.xlsx) sheets with embedded product photos or migration-ready CSVs in one click.",
+        ctaBuy: "Get Pro Lifetime License — $12.90",
+        ctaLearn: "Explore Features",
+        mockLabel: "Export Preview: Visual Excel (.xlsx) with Embedded Photos",
+        thImg: "Photo", thTitle: "Product Title", thVar: "Variants", thPrice: "Price",
+        mockFoot: "✓ Real offline images embedded in Column A · Compatible with Microsoft Excel & WPS",
+        featHeading: "Three Export Formats for Real Merchant Workflows",
+        featSub: "No server uploads, no complex API setup, and no recurring monthly bloat.",
+        f1Title: "Visual Excel (.xlsx) with Photos",
+        f1Desc: "Automatically embeds product thumbnails directly inside Column A cells alongside prices, compare-at discounts, variant counts, SKUs, and links.",
+        f2Title: "Migration-Ready Standard CSV",
+        f2Desc: "Formatted to match the official 26-column Shopify product import template, preserving multi-variant options, weights, prices, and image positions for multi-store backups.",
+        f3Title: "Organized HD Media ZIP",
+        f3Desc: "Batch-archive public product photos neatly sorted into individual product folders in a single local .zip download for authorized supplier onboarding.",
+        priceHeading: "Simple, Transparent Pricing",
+        priceSub: "Try free with up to 25 products per export. Pay once to unlock unlimited exports forever.",
+        pFreeName: "Free Starter", pFreeNote: "Free forever · No account required",
+        pf1: "Export up to 25 products per batch",
+        pf2: "Visual Excel (.xlsx) with embedded thumbnails",
+        pf3: "Standard multi-variant CSV format",
+        pf4: "Collection & keyword quick filter",
+        pfBtn: "Available in Chrome Extension",
+        pProName: "Pro Lifetime License", pProNote: "One-time payment · No monthly subscription",
+        pp1: "Unlimited full-store & collection auto-pagination export",
+        pp2: "Visual Excel (.xlsx) with embedded product photos",
+        pp3: "Full HD product image folder packager (.zip)",
+        pp4: "Instant License Key delivery via email (up to 3 personal devices)",
+        pp5: "14-day hassle-free refund guarantee & lifetime updates",
+        ppBtn: "Purchase Pro License Key — $12.90",
+        faqHeading: "Frequently Asked Questions",
+        q1: "How is my License Key delivered and activated?",
+        a1: "Immediately after checkout, your Pro License Key is displayed on-screen and sent to your email. Click the '🔑 Pro' button inside the ShopExport Pro Chrome extension, paste your key, and click Activate.",
+        q2: "Does ShopExport Pro collect or upload my store data?",
+        a2: "No. All catalog parsing, Excel generation, and image packaging run 100% locally inside your browser using Chrome's minimal activeTab permission. We never access private admin credentials or customer PII.",
+        q3: "What is your refund policy?",
+        a3: "We offer a 14-day money-back guarantee. If ShopExport Pro does not meet your workflow needs, email our support team with your order receipt within 14 days for a full refund.",
+        disclaimer: "ShopExport Pro is an independent third-party browser tool and is not affiliated with or endorsed by Shopify Inc. For authorized catalog backup, migration & market research only.",
+        footPrivacy: "Privacy Policy", footTerms: "Terms of Service", footRefund: "Refund Policy"
+      },
+      zh: {
+        toggle: "🌐 English",
+        navFeatures: "核心功能", navPricing: "价格方案", navFaq: "常见问题", navPrivacy: "隐私政策",
+        heroPill: "Chrome Manifest V3 · 纯本地运行保护隐私",
+        heroTitle: "独立站商品目录备份、迁移与带图 Excel 导出工具",
+        heroDesc: "专为跨境独立站卖家、代运营团队与选品人员打造。一键将公开 Shopify 店铺商品与多变体 SKU 导出为【内嵌商品真图的 Excel (.xlsx) 表格】、【官方标准铺货 CSV】或【分文件夹高清图片包 (.zip)】。",
+        ctaBuy: "获取 Pro 永久买断授权 — $12.90",
+        ctaLearn: "了解核心功能",
+        mockLabel: "导出效果预览：A 列原生内嵌商品彩图的 Excel (.xlsx)",
+        thImg: "商品主图", thTitle: "商品标题", thVar: "多变体", thPrice: "售价",
+        mockFoot: "✓ 图片真实离线内嵌进单元格 · Excel 与 WPS 双击即看，无格式警告",
+        featHeading: "三种导出格式，覆盖独立站卖家真实工作流",
+        featSub: "无需上传服务器、无需繁琐 API 配置、拒绝高昂按月订阅。",
+        f1Title: "内嵌商品真图的 Excel (.xlsx)",
+        f1Desc: "自动将商品缩略图原生嵌入 Excel 第 A 列单元格，同步整理最低/最高价、划线折扣、变体数、SKU 与直达链接，选品汇报一目了然。",
+        f2Title: "官方标准 26 列迁移铺货 CSV",
+        f2Desc: "严格对齐 Shopify 官方后台导入模板，完整保留多变体属性（颜色/尺码）、价格与多张图片顺序，多店铺备份迁移一字不改直接导入。",
+        f3Title: "按商品自动归类的高清原图包 (.zip)",
+        f3Desc: "一键将商品高清主图与附图按独立文件夹自动归类打包成 .zip 下载到本地，方便获授权分销商快速整理素材。",
+        priceHeading: "简单透明的一次性买断定价",
+        priceSub: "可先免费体验导出前 25 款商品，满意再升级，一次付费终身无限导出。",
+        pFreeName: "免费体验版", pFreeNote: "永久免费 · 无需注册登录",
+        pf1: "单次免费导出前 25 款商品",
+        pf2: "支持内嵌商品真图的 Excel (.xlsx) 导出",
+        pf3: "支持官方标准多变体 CSV 导出",
+        pf4: "支持按商品系列（Collection）与关键词筛选",
+        pfBtn: "安装 Chrome 插件免费使用",
+        pProName: "Pro 永久无限版", pProNote: "一次性买断 · 无任何月费套路",
+        pp1: "解除 25 款限制，支持全店与全系列自动翻页无限导出",
+        pp2: "内嵌商品真图的 Excel (.xlsx) 选品大表",
+        pp3: "高清商品主图/附图分文件夹一键打包 (.zip)",
+        pp4: "付款后即时发送激活码（支持最多 3 台个人设备激活）",
+        pp5: "14 天无忧退款保障 & 终身免费版本更新",
+        ppBtn: "购买 Pro 永久激活码 — $12.90",
+        faqHeading: "常见问题解答",
+        q1: "购买后如何获取并激活 License Key？",
+        a1: "完成支付后，页面会立即显示您的 Pro 激活码并同步发送至您的邮箱。打开 Chrome 右上角的 ShopExport Pro 插件，点击「🔑 Pro」粘贴激活码即可秒级解锁。",
+        q2: "插件会收集或上传我的店铺数据吗？",
+        a2: "绝对不会。所有商品解析、Excel 制表与图片打包均 100% 在您本地浏览器内完成，仅使用最小化的 activeTab 权限，绝不触碰任何后台密码或客户隐私。",
+        q3: "支持退款吗？",
+        a3: "支持 14 天无理由退款保障。如果工具不符合您的工作流需求，在购买 14 天内发送订单号至客服邮箱即可全额原路退款。",
+        disclaimer: "ShopExport Pro 是独立的第三方浏览器生产力工具，与 Shopify Inc. 无隶属或背书关系。仅供获授权的店铺目录备份、迁移与公开市场调研使用。",
+        footPrivacy: "隐私政策", footTerms: "服务条款", footRefund: "退款政策"
+      }
+    };
+
+    // 默认展示英文（确保海外收款平台与 Chrome 商店人工审核第一眼100%英文合规），支持一键切换中英文
+    let curLang = localStorage.getItem("se_site_lang") || "en";
+    function renderLang() {
+      const t = TEXTS[curLang] || TEXTS.en;
+      document.documentElement.lang = curLang === "zh" ? "zh-CN" : "en";
+      document.getElementById("lang-toggle").textContent = t.toggle;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+    }
+    document.getElementById("lang-toggle").onclick = () => {
+      curLang = curLang === "en" ? "zh" : "en";
+      localStorage.setItem("se_site_lang", curLang);
+      renderLang();
+    };
+    renderLang();
+  </script>
+</body>
+</html>
