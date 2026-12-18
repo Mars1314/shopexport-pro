@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refund Policy — ShopExport Pro</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif; color: #1e293b; max-width: 820px; margin: 0 auto; padding: 32px 20px; line-height: 1.7; }
+    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 24px; }
+    a { color: #059669; text-decoration: none; font-weight: 600; }
+    button { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 99px; cursor: pointer; font-weight: 600; }
+    h1 { font-size: 26px; margin-top: 0; }
+    h2 { font-size: 18px; margin-top: 24px; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="index.html">← Back to ShopExport Pro</a>
+    <button id="btn-lang">🌐 中文</button>
+  </div>
+
+  <div id="en-box">
+    <h1>Refund Policy</h1>
+    <p><b>Last Updated:</b> December 18, 2026</p>
+
+    <h2>14-Day Money-Back Guarantee</h2>
+    <p>We want you to be completely satisfied with ShopExport Pro. Because we offer a free starter tier (up to 25 products per export), you can test compatibility with your workflow before purchasing.</p>
+    <p>If you purchase a Pro Lifetime License and encounter a technical issue we cannot resolve, or if the software does not meet your expectations, you may request a <b>full refund within 14 days of purchase</b>.</p>
+
+    <h2>How to Request a Refund</h2>
+    <p>Simply send an email to <a href="mailto:1344096385@qq.com">1344096385@qq.com</a> with your order number or checkout email address. Refunds are processed within 2 business days back to your original payment method, and the corresponding License Key will be deactivated.</p>
+  </div>
+
+  <div id="zh-box" style="display:none;">
+    <h1>退款政策（Refund Policy）</h1>
+    <p><b>最近更新日期：</b>2026年12月18日</p>
+
+    <h2>14 天无忧退款保障</h2>
+    <p>ShopExport Pro 提供永久免费的体验额度（单次可免费导出前 25 款商品），方便您在付费前充分验证导出格式。</p>
+    <p>如果您购买 Pro 永久授权后遇到我们无法解决的兼容性问题，或产品未达预期，您可在<b>购买之日起 14 天内申请全额原路退款</b>。</p>
+
+    <h2>退款申请方式</h2>
+    <p>请将您的订单号或购买邮箱发送至客服邮箱 <a href="mailto:1344096385@qq.com">1344096385@qq.com</a>，我们将在 2 个工作日内为您原路退回全部款项并注销对应激活码。</p>
+  </div>
+
+  <script>
+    let lang = localStorage.getItem("se_site_lang") || "en";
+    function apply() {
+      document.getElementById("en-box").style.display = lang === "en" ? "block" : "none";
+      document.getElementById("zh-box").style.display = lang === "zh" ? "block" : "none";
+      document.getElementById("btn-lang").textContent = lang === "en" ? "🌐 中文" : "🌐 English";
+    }
+    document.getElementById("btn-lang").onclick = () => {
+      lang = lang === "en" ? "zh" : "en";
+      localStorage.setItem("se_site_lang", lang);
+      apply();
+    };
+    apply();
+  </script>
+</body>
+</html>
